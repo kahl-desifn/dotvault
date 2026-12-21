@@ -1,0 +1,15 @@
+# cargo test --all
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 6 tests
+test a_file_round_trips_through_the_vault ... ok
+test a_tampered_blob_is_caught_by_verify ... ok
+test adding_the_same_target_twice_replaces_it ... ok
+test an_unknown_target_is_an_error_not_a_guess ... ok
+test another_identity_cannot_open_the_vault ... ok
+test initialising_twice_is_refused ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

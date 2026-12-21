@@ -1,0 +1,14 @@
+binary: dotvault 0.1.0
+ok 01  init creates a vault and a recipient
+ok 02  the identity is written with mode 600
+ok 03  both files are listed
+ok 04  the store holds only ciphertext
+ok 05  the restored files match byte for byte
+ok 06  the restored ssh config kept mode 600
+ok 07  verify passes on an untouched vault
+ok 08  a wrong identity fails and writes nothing
+ok 09  a tampered blob fails verification
+ok 10  bootstrap restores and runs the vault's script
+ok 11  a missing vault is a clean failure
+----
+e2e: 11 checks, 0 failures
