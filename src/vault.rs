@@ -144,9 +144,8 @@ impl Vault {
     pub fn verify(&self, identity: &str) -> Result<usize> {
         for entry in &self.manifest.files {
             let blob_path = self.root.join("store").join(&entry.blob);
-            let ciphertext = std::fs::read(&blob_path).with_context(|| {
-                format!("reading the blob for {}", entry.target)
-            })?;
+            let ciphertext = std::fs::read(&blob_path)
+                .with_context(|| format!("reading the blob for {}", entry.target))?;
             let plaintext = crypto::decrypt(&ciphertext, identity)
                 .with_context(|| format!("decrypting {}", entry.target))?;
             let digest = hex(&Sha256::digest(&plaintext));

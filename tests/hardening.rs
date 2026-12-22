@@ -49,7 +49,10 @@ fn a_hand_edited_manifest_cannot_escape_either() {
     let error = reopened
         .restore_one("../../escape", &dir.path().join("dest"), &keypair.identity)
         .expect_err("must be refused");
-    assert!(format!("{error:#}").contains("walks out"), "error: {error:#}");
+    assert!(
+        format!("{error:#}").contains("walks out"),
+        "error: {error:#}"
+    );
     assert!(!dir.path().join("escape").exists());
 }
 
@@ -90,7 +93,11 @@ fn a_missing_blob_names_the_target_it_cannot_restore() {
     std::fs::remove_file(&blob).expect("remove blob");
 
     let error = vault
-        .restore_one("config/app.conf", &dir.path().join("out"), &keypair.identity)
+        .restore_one(
+            "config/app.conf",
+            &dir.path().join("out"),
+            &keypair.identity,
+        )
         .expect_err("must fail");
     assert!(
         format!("{error:#}").contains("config/app.conf"),
