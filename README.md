@@ -67,6 +67,20 @@ Round trip in a fresh `HOME`, a wrong identity failing without writing anything,
 blob failing `verify`, and a `bootstrap.sh` running on a clean directory. The commands and their
 output are in `docs/evidence/`; `docs/VERIFICATION.md` lists what has and has not been checked.
 
+## Performance
+
+Against the release binary, one process per command, warm page cache:
+
+| Operation | Time |
+| --- | --- |
+| `add` a 1 MiB file | 6 ms |
+| `restore` a 1 MiB file | 6 ms |
+| `add` 100 small files | 178 ms total (~1.8 ms each, one process and one manifest write per file) |
+| `restore` 101 files | 16 ms |
+
+A single-file add is dominated by process start and the `age` header, not the payload. The vault for
+1 MiB of content plus 100 tiny files is 1.5 MB. Method and fixture: `docs/bench.txt`.
+
 ## Limits
 
 - The manifest is not encrypted: file names, sizes and hashes are visible. That is deliberate, and it
