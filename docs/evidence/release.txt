@@ -1,0 +1,10 @@
+=== the published v0.1.0 Linux artifact, downloaded and run ===
+dotvault 0.1.0
+dotvault: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), static-pie linked, BuildID[sha1]=0f9d80171b
+--- init, add two files, restore into a fresh HOME ---
+recipient: age12gfg8mvjj9duwlwp3q2wd28juph3jpegjr6xusglmxc962z7nq8qu26te0
+identity written with mode 600
+restored .bashrc and .ssh/config
+bashrc identical
+600 .ssh/config
+2 file(s) decrypt and match their recorded hashes

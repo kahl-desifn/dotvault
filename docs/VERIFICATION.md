@@ -23,6 +23,7 @@ Every claim here comes from a command run in this environment. Raw output is in 
 | A missing blob names the target | blob deleted, error mentions `config/app.conf` | `tests/hardening.rs` |
 | Restore replaces an existing file | old content overwritten with the vault's | `tests/hardening.rs` |
 | Timing for add and restore | 1 MiB and 100 small files, wall clock | `docs/bench.txt` |
+| The published v0.1.0 Linux artifact works | downloaded the musl tarball, ran init/add/restore/verify in a fresh HOME | `docs/evidence/release.txt` |
 | The blob is really encrypted | the test reads the blob bytes and asserts the plaintext is not in them | `tests/vault.rs::a_file_round_trips_through_the_vault` |
 
 ## Not verified
