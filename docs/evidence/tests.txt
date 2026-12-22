@@ -4,6 +4,14 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 running 0 tests
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 running 6 tests
+test a_binary_file_round_trips_byte_for_byte ... ok
+test a_hand_edited_manifest_cannot_escape_either ... ok
+test a_missing_blob_names_the_target_it_cannot_restore ... ok
+test a_restore_over_an_existing_file_replaces_it ... ok
+test a_target_that_walks_out_of_the_destination_is_refused ... ok
+test an_empty_file_round_trips ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 6 tests
 test a_file_round_trips_through_the_vault ... ok
 test a_tampered_blob_is_caught_by_verify ... ok
 test adding_the_same_target_twice_replaces_it ... ok

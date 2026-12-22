@@ -1,0 +1,20 @@
+dotvault 0.1.0, release build, warm page cache, one process per command (so
+every number includes process start and the age handshake).
+
+machine: Linux 7.3.4 x86_64 / 1 vCPU (Xeon Platinum 8375C @ 2.90GHz) / 2 GB RAM
+
+operation                                   time
+add one 1 MiB file                          6 ms
+restore one 1 MiB file                      6 ms
+add 100 small files (200 bytes each)        178 ms total, ~1.8 ms each
+restore 101 files                           16 ms
+vault size for 1 MiB + 100 tiny files       1.5 MB
+
+Reading the numbers: a single-file add or restore is dominated by process
+start plus the age header, not by the payload. Adding 100 files costs about
+1.8 ms each because every add rewrites the manifest and starts a new process,
+which is what a CLI does; a bulk command would be the way to change that, and
+nothing here is slow enough to justify one at 0.1.0.
+
+The vault is 1.5 MB for 1 MiB of content: age adds a small header per file, and
+the 100 tiny files contribute one blob each.

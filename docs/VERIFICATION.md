@@ -18,6 +18,11 @@ Every claim here comes from a command run in this environment. Raw output is in 
 | `bootstrap` restores and runs `bootstrap.sh` | script that touches a marker file, run in a clean directory | `docs/evidence/e2e.txt` check 10 |
 | A missing vault is a clean failure | `list` on a directory that is not a vault | `docs/evidence/e2e.txt` check 11 |
 | Round trip, wrong key and tampering hold as unit tests too | `tests/vault.rs` | `docs/evidence/tests.txt` |
+| A target cannot escape the restore root | `--as-target ../../escaped` refused; a hand-edited manifest with `..` refused at restore too | `docs/evidence/e2e.txt`, `tests/hardening.rs` |
+| Empty and binary files round-trip | 0-byte file and 4096 bytes of every value 0-255 | `tests/hardening.rs` |
+| A missing blob names the target | blob deleted, error mentions `config/app.conf` | `tests/hardening.rs` |
+| Restore replaces an existing file | old content overwritten with the vault's | `tests/hardening.rs` |
+| Timing for add and restore | 1 MiB and 100 small files, wall clock | `docs/bench.txt` |
 | The blob is really encrypted | the test reads the blob bytes and asserts the plaintext is not in them | `tests/vault.rs::a_file_round_trips_through_the_vault` |
 
 ## Not verified
@@ -39,6 +44,16 @@ Every claim here comes from a command run in this environment. Raw output is in 
   instead of being written to a home directory.
 - **Blobs are content-addressed.** The blob name is the plaintext hash, so adding the same file twice
   stores one blob, and a diff of `store/` shows exactly which contents changed.
+
+- **The audit found a way out of the destination.** `--as-target ../../escape.txt` was accepted and
+  `restore` wrote outside the target directory: a vault is a directory someone else can hand you, so
+  that was a way to drop files anywhere the user can write. Targets are now checked at `add` and
+  again at `restore` (a hand-edited manifest is the case that matters), and both are tested.
+- **Errors name the file, not the hash.** A missing blob used to report only the blob path; it now
+  says which target could not be restored.
+- **No optimisation was kept.** Adding and restoring a 1 MiB file takes 6 ms each, which is process
+  start plus the age header; there is no hot loop to improve, and the 100-file case is a CLI
+  invocation cost rather than an algorithmic one.
 
 ## Known limits at 0.1.0
 

@@ -8,7 +8,8 @@ ok 06  the restored ssh config kept mode 600
 ok 07  verify passes on an untouched vault
 ok 08  a wrong identity fails and writes nothing
 ok 09  a tampered blob fails verification
-ok 10  bootstrap restores and runs the vault's script
-ok 11  a missing vault is a clean failure
+ok 10  a target that walks out of the destination is refused
+ok 11  bootstrap restores and runs the vault's script
+ok 12  a missing vault is a clean failure
 ----
-e2e: 11 checks, 0 failures
+e2e: 12 checks, 0 failures

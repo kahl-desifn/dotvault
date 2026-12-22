@@ -66,10 +66,14 @@ impl Vault {
 
     /// Add one file: read it, hash it, encrypt it, record it.
     ///
+    /// The target must stay inside the restore root; a vault that could write
+    /// outside it would be a way to drop files anywhere the user can write.
+    ///
     /// # Errors
     ///
     /// Returns an error when the file cannot be read or the blob written.
     pub fn add(&mut self, source: &Path, target: &str) -> Result<Entry> {
+        validate_target(target)?;
         let plaintext =
             std::fs::read(source).with_context(|| format!("reading {}", source.display()))?;
         let digest = hex(&Sha256::digest(&plaintext));
@@ -99,12 +103,19 @@ impl Vault {
     /// Returns an error when the blob is missing, the identity cannot open it,
     /// or the plaintext does not match the recorded hash.
     pub fn restore_one(&self, target: &str, destination: &Path, identity: &str) -> Result<PathBuf> {
+        // Checked again here: a manifest is a text file, and someone else's
+        // manifest is exactly the case this has to survive.
+        validate_target(target)?;
         let Some(entry) = self.manifest.entry(target) else {
             bail!("no entry for {target} in this vault");
         };
         let blob_path = self.root.join("store").join(&entry.blob);
-        let ciphertext = std::fs::read(&blob_path)
-            .with_context(|| format!("reading {}", blob_path.display()))?;
+        let ciphertext = std::fs::read(&blob_path).with_context(|| {
+            format!(
+                "reading the blob for {target} at {} (is the vault complete?)",
+                blob_path.display()
+            )
+        })?;
         let plaintext = crypto::decrypt(&ciphertext, identity)?;
         let digest = hex(&Sha256::digest(&plaintext));
         if digest != entry.sha256 {
@@ -133,8 +144,9 @@ impl Vault {
     pub fn verify(&self, identity: &str) -> Result<usize> {
         for entry in &self.manifest.files {
             let blob_path = self.root.join("store").join(&entry.blob);
-            let ciphertext = std::fs::read(&blob_path)
-                .with_context(|| format!("reading {}", blob_path.display()))?;
+            let ciphertext = std::fs::read(&blob_path).with_context(|| {
+                format!("reading the blob for {}", entry.target)
+            })?;
             let plaintext = crypto::decrypt(&ciphertext, identity)
                 .with_context(|| format!("decrypting {}", entry.target))?;
             let digest = hex(&Sha256::digest(&plaintext));
@@ -144,6 +156,25 @@ impl Vault {
         }
         Ok(self.manifest.files.len())
     }
+}
+
+/// A target has to be a relative path with no way out of the restore root.
+fn validate_target(target: &str) -> Result<()> {
+    if target.trim().is_empty() {
+        bail!("an empty target is not a file path");
+    }
+    if target.starts_with('/') || target.starts_with('\\') {
+        bail!("{target} is absolute; a vault only restores inside its destination");
+    }
+    if target.contains('\0') {
+        bail!("{target} contains a null byte");
+    }
+    for component in target.split('/') {
+        if component == ".." {
+            bail!("{target} walks out of the destination with ..");
+        }
+    }
+    Ok(())
 }
 
 fn hex(bytes: &[u8]) -> String {

@@ -71,6 +71,14 @@ STATUS=$?
 set -e
 check "a tampered blob fails verification" '[ "$STATUS" -eq 2 ]'
 
+# A target that tries to escape the restore root must be refused, because a
+# vault is a file someone else can hand you.
+set +e
+"$BIN" add --vault "$WORK/vault" "$WORK/home/.bashrc" --as-target ../../escaped > /dev/null 2>&1
+STATUS=$?
+set -e
+check "a target that walks out of the destination is refused" '[ "$STATUS" -eq 2 ] && [ ! -e "$WORK/escaped" ] && [ ! -e "$WORK/home/escaped" ]'
+
 # One-command bootstrap: restore plus the vault's own bootstrap script.
 export HOME="$WORK/home"
 printf '#!/usr/bin/env bash\nset -eu\ntouch "$HOME/.bootstrapped"\n' > "$HOME/bootstrap.sh"
